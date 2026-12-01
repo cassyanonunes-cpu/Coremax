@@ -14,7 +14,7 @@ ksp {
 dependencies {
     api(project(":core:model"))
     api(libs.kotlinx.coroutines.core)
-    implementation(libs.room.runtime)
+    api(libs.room.runtime) // CoreMaxDatabase (subclasse de RoomDatabase) é exposto ao :app
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
 
