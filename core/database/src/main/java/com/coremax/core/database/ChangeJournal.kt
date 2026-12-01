@@ -63,6 +63,12 @@ class ChangeJournal(
         )
     }
 
+    /** Alterações em vigor (aplicadas e não restauradas), da mais recente para a mais antiga. */
+    suspend fun active(): List<ChangeRecord> = dao.findActive().map { it.toModel() }
+
+    suspend fun activeForTarget(target: String): List<ChangeRecord> =
+        dao.findActiveForTarget(target).map { it.toModel() }
+
     suspend fun pending(): List<ChangeRecord> =
         dao.findByStatus(ChangeStatus.PENDING.name).map { it.toModel() }
 }

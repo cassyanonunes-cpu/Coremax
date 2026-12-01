@@ -37,7 +37,7 @@ jobs:
       - name: Testes unitários
         run: |
           chmod +x gradlew
-          ./gradlew :core:database:testDebugUnitTest --stacktrace
+          ./gradlew :core:database:testDebugUnitTest :core:device:testDebugUnitTest :engine:testDebugUnitTest --stacktrace
 
       - name: Compilar APK (debug)
         run: ./gradlew :app:assembleDebug --stacktrace

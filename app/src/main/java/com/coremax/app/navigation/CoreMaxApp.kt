@@ -10,10 +10,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
@@ -27,14 +25,21 @@ import androidx.navigation.compose.rememberNavController
 import com.coremax.app.AppContainer
 import com.coremax.core.designsystem.CoreMaxHeader
 import com.coremax.feature.apps.AppsScreen
+import com.coremax.feature.apps.AppsViewModel
 import com.coremax.feature.cpumemory.CpuMemoryScreen
+import com.coremax.feature.cpumemory.CpuMemoryViewModel
 import com.coremax.feature.dashboard.DashboardScreen
+import com.coremax.feature.dashboard.DashboardViewModel
 import com.coremax.feature.diagnostics.DiagnosticsScreen
+import com.coremax.feature.diagnostics.DiagnosticsViewModel
 import com.coremax.feature.gaming.GamingScreen
+import com.coremax.feature.gaming.GamingViewModel
 import com.coremax.feature.history.HistoryScreen
 import com.coremax.feature.history.HistoryViewModel
 import com.coremax.feature.optimizer.OptimizerScreen
+import com.coremax.feature.optimizer.OptimizerViewModel
 import com.coremax.feature.profiles.ProfilesScreen
+import com.coremax.feature.profiles.ProfilesViewModel
 import com.coremax.feature.settings.SettingsScreen
 import kotlin.reflect.KClass
 
@@ -44,8 +49,7 @@ fun CoreMaxApp(container: AppContainer) {
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
 
-    val journalFlow = remember(container) { container.journal.observeAll() }
-    val records by journalFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+    val engine = container.engine
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -75,20 +79,17 @@ fun CoreMaxApp(container: AppContainer) {
             startDestination = DashboardRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable<DashboardRoute> { DashboardScreen(registeredChanges = records.size) }
-            composable<DiagnosticsRoute> { DiagnosticsScreen() }
-            composable<OptimizerRoute> { OptimizerScreen() }
-            composable<AppsRoute> { AppsScreen() }
+            composable<DashboardRoute> { DashboardScreen(viewModel { DashboardViewModel(engine) }) }
+            composable<DiagnosticsRoute> { DiagnosticsScreen(viewModel { DiagnosticsViewModel(engine) }) }
+            composable<OptimizerRoute> { OptimizerScreen(viewModel { OptimizerViewModel(engine) }) }
+            composable<AppsRoute> { AppsScreen(viewModel { AppsViewModel(engine) }) }
             composable<MoreRoute> {
                 MoreScreen(onOpen = { route -> navController.navigate(route) })
             }
-            composable<CpuMemoryRoute> { CpuMemoryScreen() }
-            composable<GamingRoute> { GamingScreen() }
-            composable<ProfilesRoute> { ProfilesScreen() }
-            composable<HistoryRoute> {
-                val historyViewModel = viewModel { HistoryViewModel(container.journal) }
-                HistoryScreen(historyViewModel)
-            }
+            composable<CpuMemoryRoute> { CpuMemoryScreen(viewModel { CpuMemoryViewModel(engine) }) }
+            composable<GamingRoute> { GamingScreen(viewModel { GamingViewModel(engine) }) }
+            composable<ProfilesRoute> { ProfilesScreen(viewModel { ProfilesViewModel(engine) }) }
+            composable<HistoryRoute> { HistoryScreen(viewModel { HistoryViewModel(engine) }) }
             composable<SettingsRoute> { SettingsScreen() }
         }
     }

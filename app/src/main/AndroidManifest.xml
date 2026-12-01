@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Etapa 1: nenhuma permissão. As permissões entram nas etapas que as usam, com justificativa. -->
+    <!-- Listar todos os apps instalados (gerenciador de aplicativos). Distribuição por APK direto. -->
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
 
     <application
         android:name=".CoreMaxApplication"
