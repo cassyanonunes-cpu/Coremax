@@ -26,6 +26,9 @@ interface ChangeRecordDao {
     @Query("SELECT * FROM change_journal ORDER BY createdAt DESC, id DESC")
     fun observeAll(): Flow<List<ChangeRecordEntity>>
 
+    @Query("SELECT * FROM change_journal ORDER BY createdAt DESC, id DESC")
+    suspend fun findAll(): List<ChangeRecordEntity>
+
     @Query(
         "SELECT * FROM change_journal WHERE status IN ('APPLIED', 'VERIFIED', 'RESTORE_FAILED') " +
             "ORDER BY id DESC",

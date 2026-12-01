@@ -124,9 +124,11 @@ fun ProfilesScreen(viewModel: ProfilesViewModel, modifier: Modifier = Modifier) 
             TechPanel(title = card.profile.displayName) {
                 if (card.activeChanges > 0) StatusChip("Em vigor · ${card.activeChanges} alteração(ões)", StatusKind.OK)
                 BodyText(card.rationale, secondary = false)
+                if (card.activeChanges == 0) StatusChip("Inativo", StatusKind.PENDING)
+                BodyText("Inclui:", secondary = false)
                 card.plans.forEach { plan ->
                     BodyText(
-                        if (plan.available) "✓ ${plan.title}" else "✗ ${plan.title} — ${plan.unavailableReason ?: "indisponível"}",
+                        if (plan.available) "• ${plan.title}" else "• ${plan.title} (não disponível neste aparelho: ${plan.unavailableReason ?: "indisponível"})",
                     )
                 }
                 ButtonRow {

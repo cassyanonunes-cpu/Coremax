@@ -63,6 +63,8 @@ class ChangeJournal(
         )
     }
 
+    suspend fun all(): List<ChangeRecord> = dao.findAll().map { it.toModel() }
+
     /** Alterações em vigor (aplicadas e não restauradas), da mais recente para a mais antiga. */
     suspend fun active(): List<ChangeRecord> = dao.findActive().map { it.toModel() }
 
