@@ -25,7 +25,7 @@ data class MemorySnapshot(
     val usedFraction: Float get() = if (totalBytes == 0L) 0f else 1f - availableBytes.toFloat() / totalBytes
 }
 
-/** Pressure Stall Information (/proc/pressure/*). Percentual do tempo com tarefas travadas. */
+/** Pressure Stall Information (arquivos em /proc/pressure). Percentual do tempo com tarefas travadas. */
 data class PressureSnapshot(val someAvg10: Float, val someAvg60: Float, val fullAvg10: Float?)
 
 data class ThermalSnapshot(
