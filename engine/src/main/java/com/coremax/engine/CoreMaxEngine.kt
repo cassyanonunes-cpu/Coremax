@@ -34,6 +34,8 @@ class CoreMaxEngine(
     val executor = OptimizationExecutor(shell, access, journal)
     val apps = AppRepository(appContext, access)
     val benchmarks = Benchmarks(shell)
+    val assisted = AssistedAdvisor(appContext)
+    val setup = SetupGuide(appContext)
     private val probe = CapabilityProbe(shell)
 
     private val _device = MutableStateFlow<DeviceProfile?>(null)

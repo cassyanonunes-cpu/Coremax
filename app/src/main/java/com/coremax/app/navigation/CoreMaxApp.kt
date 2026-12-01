@@ -30,6 +30,8 @@ import com.coremax.feature.cpumemory.CpuMemoryScreen
 import com.coremax.feature.cpumemory.CpuMemoryViewModel
 import com.coremax.feature.dashboard.DashboardScreen
 import com.coremax.feature.dashboard.DashboardViewModel
+import com.coremax.feature.dashboard.SetupScreen
+import com.coremax.feature.dashboard.SetupViewModel
 import com.coremax.feature.diagnostics.DiagnosticsScreen
 import com.coremax.feature.diagnostics.DiagnosticsViewModel
 import com.coremax.feature.gaming.GamingScreen
@@ -79,9 +81,16 @@ fun CoreMaxApp(container: AppContainer) {
             startDestination = DashboardRoute,
             modifier = Modifier.padding(innerPadding),
         ) {
-            composable<DashboardRoute> { DashboardScreen(viewModel { DashboardViewModel(engine) }) }
+            composable<DashboardRoute> {
+                DashboardScreen(viewModel { DashboardViewModel(engine) }, onOpenSetup = { navController.navigate(SetupRoute) })
+            }
+            composable<SetupRoute> {
+                SetupScreen(viewModel { SetupViewModel(engine) }, onDone = { navController.popBackStack() })
+            }
             composable<DiagnosticsRoute> { DiagnosticsScreen(viewModel { DiagnosticsViewModel(engine) }) }
-            composable<OptimizerRoute> { OptimizerScreen(viewModel { OptimizerViewModel(engine) }) }
+            composable<OptimizerRoute> {
+                OptimizerScreen(viewModel { OptimizerViewModel(engine) }, onOpenSetup = { navController.navigate(SetupRoute) })
+            }
             composable<AppsRoute> { AppsScreen(viewModel { AppsViewModel(engine) }) }
             composable<MoreRoute> {
                 MoreScreen(onOpen = { route -> navController.navigate(route) })

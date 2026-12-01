@@ -16,6 +16,7 @@ import kotlin.reflect.KClass
 @Serializable data object ProfilesRoute
 @Serializable data object HistoryRoute
 @Serializable data object SettingsRoute
+@Serializable data object SetupRoute
 
 /** Itens da barra inferior. As demais telas ficam acessíveis pela aba "Mais". */
 enum class TopLevelDestination(

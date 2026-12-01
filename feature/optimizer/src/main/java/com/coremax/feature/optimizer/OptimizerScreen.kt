@@ -1,6 +1,15 @@
 package com.coremax.feature.optimizer
 
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.coremax.engine.AssistedItem
+import com.coremax.engine.AssistedStatus
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.ViewModel
@@ -34,6 +43,7 @@ data class OptimizerState(
     val currentValues: List<Pair<String, String>> = emptyList(),
     val runningId: String? = null,
     val message: Pair<String, StatusKind>? = null,
+    val assisted: List<AssistedItem> = emptyList(),
 )
 
 class OptimizerViewModel(private val engine: CoreMaxEngine) : ViewModel() {
@@ -47,9 +57,14 @@ class OptimizerViewModel(private val engine: CoreMaxEngine) : ViewModel() {
                 if (device != null) {
                     _state.update { it.copy(plans = OptimizationCatalog.all(device, caps), capabilities = caps) }
                     readCurrentValues()
+                    refreshAssisted()
                 }
             }
         }
+    }
+
+    fun refreshAssisted() {
+        _state.update { it.copy(assisted = engine.assisted.evaluate(engine.device.value)) }
     }
 
     fun readCurrentValues() {
@@ -88,16 +103,33 @@ class OptimizerViewModel(private val engine: CoreMaxEngine) : ViewModel() {
 }
 
 @Composable
-fun OptimizerScreen(viewModel: OptimizerViewModel, modifier: Modifier = Modifier) {
+fun OptimizerScreen(viewModel: OptimizerViewModel, onOpenSetup: () -> Unit, modifier: Modifier = Modifier) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    LifecycleResumeEffect(Unit) {
+        viewModel.refreshAssisted()
+        onPauseOrDispose { }
+    }
 
     CoreScreen(
         title = "Otimização",
         subtitle = "Cada ajuste registra o valor original, é verificado após aplicar e pode ser desfeito no Histórico.",
         modifier = modifier,
     ) {
+        SectionTitle("Modo assistido")
+        BodyText("Você aplica na tela do sistema; o COREMAX confere o resultado quando você volta. Não exige configuração.")
+        state.assisted.forEach { item ->
+            AssistedCard(item) { action -> openSettings(context, action) }
+        }
+
+        SectionTitle("Modo avançado")
         if (!state.capabilities.shellReady) {
-            MessageBanner("Shizuku não está pronto. Configure-o no Dashboard para liberar as otimizações.", StatusKind.WARNING)
+            TechPanel(title = "Aplicação automática") {
+                BodyText("Aplica os ajustes abaixo com um toque, guarda o valor original, verifica e restaura sozinho.")
+                PrimaryButton("Ativar modo avançado", onOpenSetup)
+            }
+            return@CoreScreen
         }
         state.message?.let { (text, kind) -> MessageBanner(text, kind) }
 
@@ -127,4 +159,36 @@ fun OptimizerScreen(viewModel: OptimizerViewModel, modifier: Modifier = Modifier
             }
         }
     }
+}
+
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text.uppercase(),
+        style = MaterialTheme.typography.labelMedium,
+        color = MaterialTheme.colorScheme.primary,
+    )
+}
+
+@Composable
+private fun AssistedCard(item: AssistedItem, onOpen: (String) -> Unit) {
+    TechPanel(title = item.title) {
+        when (item.status) {
+            AssistedStatus.OK -> StatusChip("Em ordem", StatusKind.OK)
+            AssistedStatus.RECOMMENDED -> StatusChip("Recomendado ajustar", StatusKind.WARNING)
+            AssistedStatus.INFO -> StatusChip("Verifique", StatusKind.PENDING)
+        }
+        MetricRow("Agora", item.currentValue)
+        BodyText(item.why)
+        if (item.status != AssistedStatus.OK) {
+            item.howTo.forEachIndexed { i, step -> BodyText("${i + 1}. $step", secondary = false) }
+            item.settingsAction?.let { action -> PrimaryButton("Abrir configuração", { onOpen(action) }) }
+        }
+        BodyText("Verificação: ${item.verification}")
+    }
+}
+
+private fun openSettings(context: Context, action: String) {
+    val ok = runCatching { context.startActivity(Intent(action)) }.isSuccess
+    if (!ok) runCatching { context.startActivity(Intent(Settings.ACTION_SETTINGS)) }
 }
